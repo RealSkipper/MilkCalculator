@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Breast Milk Reconstitution Calculator</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #799CBF;
+            margin: 0;
+            padding: 0;
+        }
+
+        main {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        section {
+            background-color: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+
+        section div {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #dfdfdd;
+            color: rgb(0, 0, 0);
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #676e75;
+        }
+
+        input.error {
+            border: 2px solid red;
+            background-color: #ffe6e6;
+        }
+
+        /* error message styling */
+        #errorMessage {
+            color: red;
+            font-weight: bold;
+        }
+
+        #successMessage {
+            color: green;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        #resultsSection {
+            text-align: left;
+        }
+
+        #resultsSection p {
+            font-size:20px;
+        }
+
+        #powderResult, #waterResult {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        #presetButtons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .presetButton {
+            flex: 1;
+            width: auto;
+        }
+
+        #saveBatchSelect {
+            flex: 1;
+            padding: 10px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        #saveBatchButton {
+            background-color: #008CBA;
+            color: white;
+        }
+
+        #newBatchButton {
+      
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        #deleteBatchButton {
+
+            background-color: #f44336;
+            color: white;
+        }
+
+        #calculateButton {
+            background-color: #008CBA;
+            color: white;
+        }
+
+            button:hover {
+            background-color: #676e75;
+        }
+
+
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+        <h1>Breast Milk Reconstitution Calculator</h1>
+    </header>
+
+    <main>
+
+        <!-- Batch Setup Section -->
+        <section>
+            <h2>Batch Setup</h2>
+
+            <div>
+                <label for="saveBatchSelect">Saved Batches:</label>
+
+                <select id="saveBatchSelect">
+                    <option value="">Select a batch</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="batchName">
+                    Batch Name:
+                </label>
+
+                <input
+                    type="text"
+                    id="batchName"
+                    placeholder="Batch 1"
+                >
+            </div>
+
+            <div>
+                <label for="originalMilkVolume">
+                    Original Milk Volume:
+                </label>
+
+                <input
+                    type="number"
+                    id="originalMilkVolume"
+                    min="0"
+                    step="0.1"
+                    placeholder="120"
+                >
+
+                <span>fl oz</span>
+            </div>
+
+            <div>
+                <label for="originalMilkWeight">
+                    Original Milk Weight:
+                </label>
+
+                <input
+                    type="number"
+                    id="originalMilkWeight"
+                    min="0"
+                    step="0.1"
+                    placeholder="80"
+                >
+
+                <span>oz by weight</span>
+            </div>
+
+            <div>
+                <label for="dryPowderWeight">
+                    Freeze-Dried Powder Weight:
+                </label>
+
+                <input
+                    type="number"
+                    id="dryPowderWeight"
+                    min="0"
+                    step="0.1"
+                    placeholder="60"
+                >
+
+                <span>oz by weight</span>
+            </div>
+
+            <button type="button" id="saveBatchButton">
+                Save Batch
+            </button>
+
+            <button type="button" id="newBatchButton">
+                New Batch
+            </button>
+
+             <button type="button" id="deleteBatchButton">
+                Delete Batch
+            </button>
+
+        </section>
+
+
+        <!-- Bottle Calculator Section -->
+        <section>
+            <h2>Make a Bottle</h2>
+
+            <div id="presetButtons">
+
+                <button type="button" class="presetButton" data-size="2">2 oz</button>
+                <button type="button" class="presetButton" data-size="4">4 oz</button>
+                <button type="button" class="presetButton" data-size="6">6 oz</button>
+                <button type="button" class="presetButton" data-size="8">8 oz</button>
+
+            </div>
+
+            <div>
+                <label for="bottleSize">
+                    Desired Bottle Size:
+                </label>
+
+                <input
+                    type="number"
+                    id="bottleSize"
+                    min="0"
+                    step="0.5"
+                    placeholder="8"
+                >
+
+                <span>oz</span>
+            </div>
+
+            <button type="button" id="calculateButton">
+                Calculate
+            </button>
+
+        </section>
+        
+        <p id="errorMessage"></p>
+        <p id="successMessage"></p>
+
+        <!-- Results Section -->
+        <section id="resultsSection">
+            <h2>Results</h2>
+
+            <p>
+                Powder Needed:
+                <strong id="powderResult">--</strong>
+                oz by weight
+            </p>
+
+            <p>
+                Water Needed:
+                <strong id="waterResult">--</strong>
+                fl oz
+            </p>
+
+        </section>
+
+    </main>
+    <script>
+
+        // Declaring constant variable calculateButton and assigning it the element with ID "calculateButton"
+        const calculateButton = document.getElementById("calculateButton");
+
+        // for easy preset button selection
+        const presetButtons = document.querySelectorAll(".presetButton");
+
+        presetButtons.forEach(function(button) {
+
+            button.addEventListener("click", function() {
+
+                const selectedSize = button.dataset.size;
+
+                document.getElementById("bottleSize").value = selectedSize;
+
+                calculateBottle();
+            });
+        });
+
+        const newBatchButton = document.getElementById("newBatchButton");
+
+        newBatchButton.addEventListener("click", function() {
+
+            // Clear input fields for a new batch
+            document.getElementById("batchName").value = "";
+            document.getElementById("originalMilkVolume").value = "";
+            document.getElementById("originalMilkWeight").value = "";
+            document.getElementById("dryPowderWeight").value = "";
+
+            // Clear the selected batch in the dropdown
+            saveBatchSelect.value = "";
+
+            // Clear saved batch values from localStorage
+            // localStorage.removeItem("batchName");
+            // localStorage.removeItem("originalMilkVolume");
+            // localStorage.removeItem("originalMilkWeight");
+            // localStorage.removeItem("dryPowderWeight");
+
+        });
+
+        // Saved batch values from localStorage if they exist
+        const savedBatchName = localStorage.getItem("batchName");
+        const savedMilkVolume = localStorage.getItem("originalMilkVolume");
+        const savedMilkWeight = localStorage.getItem("originalMilkWeight"); 
+        const savedDryPowderWeight = localStorage.getItem("dryPowderWeight");
+
+        if (savedMilkVolume !== null) {
+            document.getElementById("originalMilkVolume").value = savedMilkVolume;
+        }
+        if (savedMilkWeight !== null) {
+            document.getElementById("originalMilkWeight").value = savedMilkWeight;
+        }
+        if (savedDryPowderWeight !== null) {
+            document.getElementById("dryPowderWeight").value = savedDryPowderWeight;
+        }
+        if (savedBatchName !== null) {
+            document.getElementById("batchName").value = savedBatchName;
+        }
+
+        const saveBatchButton = document.getElementById("saveBatchButton");
+
+
+        // Event listener for the save batch button
+        saveBatchButton.addEventListener("click", function() {
+            
+            document.getElementById("errorMessage").textContent = "";
+            document.getElementById("successMessage").textContent = "";
+
+            const batchName = document.getElementById("batchName").value;
+
+            // Cannot save if there is a empty batch name or conatains only spaces
+            if(batchName.trim() === "") {
+
+                document.getElementById("errorMessage").textContent = 
+
+                "Please enter a batch name before saving.";
+
+                return;
+            }
+
+            const originalMilkVolume = document.getElementById("originalMilkVolume").value;
+
+            const originalMilkWeight = document.getElementById("originalMilkWeight").value;
+
+            const dryPowderWeight = document.getElementById("dryPowderWeight").value;
+
+            // Create a new batch object with the input values
+            const newBatch = {
+
+                name: batchName,
+                originalMilkVolume: originalMilkVolume,
+                originalMilkWeight: originalMilkWeight,
+                dryPowderWeight: dryPowderWeight
+
+            };
+
+            const selectedIndex = saveBatchSelect.value;
+            // Retrieve existing batches from localStorage or initialize an empty array
+            let batches = JSON.parse(localStorage.getItem("batches")) || [];
+
+            // Add the new batch to the array
+            if (selectedIndex === "") {
+                batches.push(newBatch);
+
+                document.getElementById("successMessage").textContent =
+                batchName + " saved successfully!";
+
+            } else {
+
+                batches[selectedIndex] = newBatch; // Update the selected batch
+
+                document.getElementById("successMessage").textContent =
+                batchName + " updated successfully!";
+            }
+
+            // Save the updated batches array back to localStorage
+            localStorage.setItem("batches", JSON.stringify(batches));
+
+            const duplicateBatch = batches.some(function(batch, index) {
+
+                return (
+                    batch.name.trim().toLowerCase() === batchName.trim().toLowerCase() &&
+                    index !== Number(selectedIndex)
+                );
+
+            });
+
+            if (duplicateBatch) {
+
+                document.getElementById("batchName").classList.add("error");
+
+                document.getElementById("errorMessage").textContent =
+                    "A batch with this name already exists.";
+
+                return;
+            }
+
+            // Update the saved batches in the select element
+            loadSavedBatches();
+
+            if (selectedIndex === "") {
+                saveBatchSelect.value = batches.length - 1; // Select the newly added batch
+            } else {
+                saveBatchSelect.value = selectedIndex; // Keep the selected batch
+            }
+
+
+            // Update the saved batches in the select element
+            localStorage.setItem("batches", JSON.stringify(batches));
+            
+        });
+
+
+        // Get the select element for saved batches
+        const saveBatchSelect = document.getElementById("saveBatchSelect");
+
+        // function to load saved batches from localStorage and populate the select element
+        function loadSavedBatches() {
+        
+            // Retrieve saved batches from localStorage
+            const batches = JSON.parse(localStorage.getItem("batches")) || [];
+
+            // Clear existing options in the select element
+            saveBatchSelect.innerHTML = '<option value="">Select a batch</option>'; 
+
+            // Populate the select element with saved batches
+            batches.forEach((batch, index) => {
+                const option = document.createElement("option");
+                option.value = index; // Use index as value to identify the batch
+                option.textContent = batch.name;
+                saveBatchSelect.appendChild(option);
+            });
+        }
+
+        saveBatchSelect.addEventListener("change", function() {
+
+            const selectedIndex = saveBatchSelect.value;
+
+            if (selectedIndex !== "") {
+
+                const batches = JSON.parse(localStorage.getItem("batches")) || [];
+                const selectedBatch = batches[selectedIndex];
+
+                // Populate input fields with the selected batch values
+                document.getElementById("batchName").value = selectedBatch.name;
+                document.getElementById("originalMilkVolume").value = selectedBatch.originalMilkVolume;
+                document.getElementById("originalMilkWeight").value = selectedBatch.originalMilkWeight;
+                document.getElementById("dryPowderWeight").value = selectedBatch.dryPowderWeight;
+
+
+            }
+        });
+
+        // Get the delete batch button
+        const deleteBatchButton = document.getElementById("deleteBatchButton");
+
+        // Add event listener to the delete batch button
+        deleteBatchButton.addEventListener("click", function() {
+
+            const selectedIndex = saveBatchSelect.value;
+
+            // Error handling if no batch is selected
+            if (selectedIndex === "") {
+
+                document.getElementById("errorMessage").textContent = 
+                "Please select a batch to delete.";
+
+                return;
+            }
+
+            let batches = JSON.parse(localStorage.getItem("batches")) || [];
+
+            batches.splice(selectedIndex, 1); // Remove the selected batch
+
+            localStorage.setItem("batches", JSON.stringify(batches));
+
+            loadSavedBatches(); // Refresh the select element
+
+            // Clear input fields after deletion
+            document.getElementById("batchName").value = "";
+            document.getElementById("originalMilkVolume").value = "";
+            document.getElementById("originalMilkWeight").value = "";
+            document.getElementById("dryPowderWeight").value = "";
+
+        });
+
+        // Adding event listener to the calculate button, on click do function
+        function calculateBottle() {
+            
+            document.getElementById("errorMessage").textContent = "";
+
+            // remove any errors made in previous step
+            document.getElementById("originalMilkVolume").classList.remove("error");
+            document.getElementById("originalMilkWeight").classList.remove("error");
+            document.getElementById("dryPowderWeight").classList.remove("error");
+            document.getElementById("bottleSize").classList.remove("error");
+            
+            // assign values from input fields
+            const originalMilkVolumeInput = parseFloat(document.getElementById("originalMilkVolume").value);
+            
+            //error handling if no value or wrong value is entered
+            if (isNaN(originalMilkVolumeInput)) {
+                document.getElementById("originalMilkVolume").classList.add("error");
+                return;
+            } else {
+                document.getElementById("originalMilkVolume").classList.remove("error");
+            }
+
+            const originalMilkWeightInput = parseFloat(document.getElementById("originalMilkWeight").value);
+            //error handling if no value or wrong value is entered
+            if (isNaN(originalMilkWeightInput)) {
+                document.getElementById("originalMilkWeight").classList.add("error");
+                return;
+            } else {
+                document.getElementById("originalMilkWeight").classList.remove("error");
+            }
+
+            const dryPowderWeightInput = parseFloat(document.getElementById("dryPowderWeight").value);
+
+            //error handling if no value or wrong value is entered
+            if (isNaN(dryPowderWeightInput)) {
+                document.getElementById("dryPowderWeight").classList.add("error");
+                return;
+            } else {
+                document.getElementById("dryPowderWeight").classList.remove("error");
+            }
+
+            const bottleSizeInput = parseFloat(document.getElementById("bottleSize").value);
+
+            //error handling if no value or wrong value is entered
+            if (isNaN(bottleSizeInput)) {
+                document.getElementById("bottleSize").classList.add("error");
+                return;
+            } else {
+                document.getElementById("bottleSize").classList.remove("error");
+            }
+
+            // validating inputs for non numeric values
+            if (
+                isNaN(originalMilkVolumeInput) ||
+                isNaN(originalMilkWeightInput) ||
+                isNaN(dryPowderWeightInput) ||
+                isNaN(bottleSizeInput)
+            ) {
+                
+                document.getElementById("errorMessage").textContent = 
+                "Please enter valid numbers in all fields.";
+                return;
+            }
+
+            // validating inputs for negative values
+            if (
+                originalMilkVolumeInput < 0 ||
+                originalMilkWeightInput < 0 ||
+                dryPowderWeightInput < 0 ||
+                bottleSizeInput < 0
+            ) {
+                
+                document.getElementById("errorMessage").textContent = 
+                "Please enter positive numbers in all fields.";
+                return;
+            }
+            
+            if (dryPowderWeightInput >= originalMilkWeightInput) {
+
+                document.getElementById("errorMessage").textContent = 
+                "Dry powder weight must be less than the original milk weight.";
+
+                document.getElementById("dryPowderWeight").classList.add("error");
+                document.getElementById("originalMilkWeight").classList.add("error");
+
+                return;
+
+            }
+
+
+            //// Calculations
+
+            // converting oz to fl oz
+            const waterRemoved = originalMilkVolumeInput - dryPowderWeightInput;
+
+            const waterRemovedFlOz = waterRemoved / 1.043;
+
+            const waterPerMilk = waterRemovedFlOz / originalMilkVolumeInput;
+
+            // calculating water needed for the desired bottle size
+            const waterNeeded = bottleSizeInput * waterPerMilk;
+
+            const powderPerMilkOz = dryPowderWeightInput / originalMilkVolumeInput;
+
+            const powderNeeded = bottleSizeInput * powderPerMilkOz;
+
+            document.getElementById("powderResult").textContent = powderNeeded.toFixed(2);
+
+            document.getElementById("waterResult").textContent = waterNeeded.toFixed(2);
+
+            console.log("Water Removed by Weight:", waterRemoved);
+            console.log("Water Removed (fl oz):", waterRemovedFlOz);
+            console.log("Water per Milk:", waterPerMilk);
+            console.log("Water Needed:", waterNeeded);
+            console.log("Powder per Milk (oz):", powderPerMilkOz);
+            console.log("Powder Needed:", powderNeeded);
+
+        
+
+        }
+
+        calculateButton.addEventListener("click", function() {
+
+            calculateBottle();
+        
+        });
+
+        const inputs = document.querySelectorAll("input");
+
+        inputs.forEach(function(input) {
+
+            input.addEventListener("input", function() {
+
+                input.classList.remove("error");
+
+                document.getElementById("errorMessage").textContent = "";
+
+    });
+
+    
+
+    // Load saved batches when the page loads
+    loadSavedBatches();
+
+});
+
+
+    </script>
+
+</body>
+
+</html>
